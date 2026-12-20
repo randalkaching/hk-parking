@@ -1,9 +1,9 @@
-const CACHE_NAME = "hk-parking-v4.1";
+const CACHE_NAME = "hk-parking-v4.6";
 const SHELL_ASSETS = [
-  "./",
   "./index.html",
   "./manifest.json",
   "./apple-touch-icon.png",
+  "./banner.jpg",
   "./icon-192.png",
   "./icon-512.png",
   "./maskable-512.png"
@@ -26,12 +26,11 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   if (url.hostname === "api.data.gov.hk" || url.pathname.endsWith("private_malls_live.json")) {
-    event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
     return;
   }
   if (event.request.mode === "navigate" || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/")) {
     event.respondWith(
-      fetch(event.request).then(resp => {
+      fetch(event.request, { cache: "no-cache" }).then(resp => {
         if (resp && resp.ok && resp.type === "basic") {
           const copy = resp.clone();
           caches.open(CACHE_NAME).then(c => c.put("./index.html", copy));
