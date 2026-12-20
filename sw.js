@@ -1,4 +1,4 @@
-const CACHE_NAME = "hk-parking-v4.6";
+const CACHE_NAME = "hk-parking-v4.8";
 const SHELL_ASSETS = [
   "./index.html",
   "./manifest.json",

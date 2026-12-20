@@ -13,8 +13,8 @@
   <title>Nic Nic &amp; Jaa Jaa 搵位神器 · HK Family Parking</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>tailwind.config = { darkMode: "class" };</script>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <style>
     :root {
       --bg: #fbf8f1;
@@ -23,8 +23,8 @@
       --border: #e8dcc6;
       --text: #1b2238;
       --muted: #6b6760;
-      --header-bg: rgba(20, 26, 48, 0.96);
-      --tab-bg: rgba(255, 252, 245, 0.94);
+      --header-bg: rgba(255, 252, 245, 0.96);
+      --tab-bg: rgba(255, 252, 245, 0.96);
       --chip-bg: #f6f0e4;
       --chip-text: #443f38;
       --pill-nav-bg: #b45309;
@@ -55,10 +55,11 @@
     }
     .app-header {
       background: var(--header-bg);
+      color: var(--text);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       padding-top: env(safe-area-inset-top, 0px);
-      border-bottom: 1px solid rgba(251, 191, 36, 0.18);
+      border-bottom: 1px solid var(--border);
     }
     .app-surface { background: var(--surface); border-color: var(--border); }
     .app-surface-2 { background: var(--surface-2); border-color: var(--border); }
@@ -79,7 +80,7 @@
     .animate-spin-fast { animation: spin-slow 0.8s linear infinite; }
     .map-pill-marker {
       display: inline-flex; align-items: center; justify-content: center;
-      padding: 2px 7px; border-radius: 9999px; font-weight: 800; font-size: 11px;
+      padding: 3px 8px; border-radius: 9999px; font-weight: 800; font-size: 12px;
       font-variant-numeric: tabular-nums; white-space: nowrap;
       border: 2px solid #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.28);
       line-height: 1.2;
@@ -92,18 +93,18 @@
 <body class="min-h-screen transition-colors duration-150">
 
   <!-- Sticky Compact Family Header (Nic Nic & Jaa Jaa Theme) -->
-  <header class="app-header sticky top-0 z-30 text-white shadow-sm">
+  <header class="app-header sticky top-0 z-30 shadow-xs">
     <div class="max-w-3xl mx-auto px-3.5 py-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <img src="./icon-192.png" alt="Nic Nic &amp; Jaa Jaa" class="w-9 h-9 rounded-xl object-cover ring-2 ring-amber-400/80 shadow-md shrink-0" />
+        <img src="./icon-192.png" alt="Nic Nic &amp; Jaa Jaa" class="w-10 h-10 rounded-xl object-cover ring-2 ring-amber-500/70 shadow-sm shrink-0" />
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
-            <h1 id="appTitle" class="font-bold text-sm sm:text-base tracking-tight truncate leading-tight text-amber-50">Nic Nic &amp; Jaa Jaa 搵位</h1>
+            <h1 id="appTitle" class="font-bold text-base tracking-tight truncate leading-tight">Nic Nic &amp; Jaa Jaa 搵位</h1>
           </div>
-          <div class="flex items-center gap-1.5 text-[11px] text-slate-300 mt-0.5">
-            <span id="liveBadge" class="inline-flex items-center gap-1 font-semibold text-amber-300">
-              <span id="liveDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-              <span id="liveLabel">最新快取</span>
+          <div class="flex items-center gap-1.5 text-xs app-muted mt-0.5">
+            <span id="liveBadge" class="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+              <span id="liveDot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+              <span id="liveLabel">暫存資料</span>
             </span>
             <span class="opacity-40">·</span>
             <span id="syncTimeText" class="tnums truncate">15:53</span>
@@ -111,13 +112,10 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btnAutoRefresh" type="button" title="每60秒自動更新" class="h-9 px-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-100/90 text-xs font-semibold transition border border-amber-400/25">60s</button>
-        <button id="btnTheme" type="button" title="日/夜間模式" aria-label="Theme" class="w-9 h-9 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 flex items-center justify-center transition border border-amber-400/25">
-          <svg id="themeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-        </button>
-        <button id="btnLang" type="button" class="h-9 px-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-50 text-xs font-semibold transition border border-amber-400/25">EN</button>
-      </div>
+      <button id="btnHeaderSettings" type="button" class="h-10 px-3 rounded-xl app-chip border text-xs font-bold flex items-center gap-1.5 shrink-0 active:scale-95 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span id="lblHeaderSettings">設定</span>
+      </button>
     </div>
   </header>
 
@@ -127,20 +125,20 @@
     <!-- Zero-Scroll "Family Saved" Horizontal Glance Strip -->
     <section id="savedStripWrap" class="hidden space-y-1.5">
       <div class="flex items-center justify-between px-0.5">
-        <span id="savedStripTitle" class="text-[11px] font-bold tracking-wide text-amber-700 dark:text-amber-300">🐾 一家常用停車場</span>
-        <button id="btnClearSavedFilter" type="button" class="text-[11px] font-semibold text-amber-700 dark:text-amber-400">全部最愛</button>
+        <span id="savedStripTitle" class="text-xs font-bold tracking-wide text-amber-800 dark:text-amber-300">🐾 一家常用停車場</span>
+        <button id="btnClearSavedFilter" type="button" class="text-xs font-semibold text-amber-800 dark:text-amber-300 px-2 py-1 rounded-lg hover:underline">全部最愛</button>
       </div>
       <div id="savedStrip" class="flex items-stretch gap-2 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-0.5"></div>
     </section>
 
     <!-- Compact Top Control Card (Search + Direct Working Filters Underneath) -->
-    <!-- Nic Nic & Jaa Jaa Sand Dune EX30 Hero Banner (List View) -->
-    <section id="familyBanner" class="relative w-full h-[132px] sm:h-[188px] rounded-2xl overflow-hidden border border-amber-400/25 shadow-lg select-none">
-      <img src="./banner.jpg" alt="Nic Nic and Jaa Jaa driving Sand Dune Volvo EX30" class="w-full h-full object-cover object-[50%_58%]" />
+    <!-- Nic Nic & Jaa Jaa Hero Banner (List View) -->
+    <section id="familyBanner" class="relative w-full h-[104px] sm:h-[172px] rounded-2xl overflow-hidden border border-amber-500/25 shadow-md select-none">
+      <img src="./banner.jpg" alt="Nic Nic and Jaa Jaa driving in Hong Kong" class="w-full h-full object-cover object-[50%_58%]" />
       <div class="absolute inset-0 bg-gradient-to-r from-[#0b1024]/85 via-[#0b1024]/35 to-transparent flex flex-col justify-end p-3 sm:p-4">
         <div class="max-w-[54%] sm:max-w-[50%]">
-          <div id="bannerTitle" class="text-[13px] sm:text-base font-extrabold text-white tracking-tight leading-tight drop-shadow">EX30 出車搵位</div>
-          <div id="bannerSub" class="text-[11px] sm:text-xs font-semibold text-amber-300/95 leading-snug drop-shadow mt-0.5">全港實時停車場空位</div>
+          <div id="bannerTitle" class="text-sm sm:text-base font-extrabold text-white tracking-tight leading-tight drop-shadow">出車搵位</div>
+          <div id="bannerSub" class="text-xs font-semibold text-amber-200 leading-snug drop-shadow mt-0.5">全港實時停車場空位</div>
         </div>
       </div>
     </section>
@@ -150,10 +148,10 @@
       <div class="flex items-center gap-1.5">
         <div class="relative flex-1 min-w-0">
           <svg class="w-4 h-4 app-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
-          <input id="searchInput" type="search" placeholder="搜尋商場、地區或停車場（自動顯示滿座）..." class="w-full h-10 pl-9 pr-9 text-sm rounded-xl app-surface-2 border focus:border-amber-500 focus:outline-none transition" />
-          <button id="btnClearSearch" type="button" aria-label="Clear search" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center app-muted hover:text-rose-500 font-bold text-base">×</button>
+          <input id="searchInput" type="search" placeholder="搜尋商場、銅鑼灣、尖沙咀或停車場..." class="w-full h-11 pl-9 pr-10 text-base rounded-xl app-surface-2 border focus:border-amber-600 focus:outline-none transition" />
+          <button id="btnClearSearch" type="button" aria-label="Clear search" class="hidden absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center app-muted hover:text-rose-600 font-bold text-lg">×</button>
         </div>
-        <button id="btnInlineGps" type="button" title="GPS 定位排序" class="h-10 px-3 rounded-xl app-surface-2 border text-xs font-bold flex items-center gap-1 shrink-0 active:scale-95 transition">
+        <button id="btnInlineGps" type="button" title="GPS 定位排序" class="h-11 px-3 rounded-xl app-surface-2 border text-xs font-bold flex items-center gap-1 shrink-0 active:scale-95 transition">
           <svg class="w-4 h-4 text-amber-700 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
           <span id="lblInlineGps">定位</span>
         </button>
@@ -167,10 +165,10 @@
           <button type="button" data-region="KLN" class="inline-region-btn h-8 px-2.5 rounded-xl text-xs font-semibold transition">九龍</button>
           <button type="button" data-region="NT" class="inline-region-btn h-8 px-2.5 rounded-xl text-xs font-semibold transition">新界</button>
         </div>
-        <select id="inlineDistrictSelect" aria-label="Filter by District" class="h-8 text-xs font-semibold app-surface-2 border rounded-xl px-2.5 focus:border-amber-500 focus:outline-none shrink-0 min-w-[110px]">
+        <select id="inlineDistrictSelect" aria-label="Filter by District" class="h-9 text-base font-semibold app-surface-2 border rounded-xl px-2.5 focus:border-amber-600 focus:outline-none shrink-0 min-w-[116px]">
           <option value="ALL">全部18區</option>
         </select>
-        <button id="btnInlineReset" type="button" class="hidden shrink-0 h-8 px-2.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30 text-xs font-bold transition">重設</button>
+        <button id="btnInlineReset" type="button" class="hidden shrink-0 h-9 px-3 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 text-xs font-bold transition">重設</button>
       </div>
 
       <!-- 1-Line Quick Attribute Filter Chips -->
@@ -185,12 +183,12 @@
     <div id="metaBar" class="flex items-center justify-between gap-2 px-1">
       <div class="text-xs app-muted font-medium truncate">
         <span id="resultCount" class="tnums font-bold text-slate-900 dark:text-white">0</span> <span id="resultCountSuffix">個停車場</span>
-        <span id="activeFilterSummary" class="ml-1 text-[11px] text-amber-700 dark:text-amber-400 font-semibold"></span>
-        <span id="bypassNotice" class="hidden ml-1 text-[10px] text-amber-700 dark:text-amber-400 font-semibold">(含滿座)</span>
+        <span id="activeFilterSummary" class="ml-1 text-xs text-amber-800 dark:text-amber-300 font-semibold"></span>
+        <span id="bypassNotice" class="hidden ml-1 text-xs text-amber-800 dark:text-amber-300 font-semibold">(含滿座)</span>
       </div>
-      <select id="sortSelect" aria-label="Sort" class="text-xs font-semibold app-surface border rounded-xl px-2.5 h-8 focus:outline-none">
+      <select id="sortSelect" aria-label="Sort" class="text-base font-semibold app-surface border rounded-xl px-2.5 h-9 focus:outline-none">
+        <option value="vacancy" selected>最多空位</option>
         <option value="distance">最近距離</option>
-        <option value="vacancy">最多空位</option>
         <option value="name">名稱排序</option>
       </select>
     </div>
@@ -210,18 +208,19 @@
     <div id="mapContainer" class="w-full h-full"></div>
 
     <!-- Floating Map Top Badge -->
-    <div class="absolute top-3 left-3 z-[400] px-2.5 py-1.5 rounded-xl app-surface border shadow-md text-[11px] font-semibold flex items-center gap-2">
-      <span id="mapMarkerCount" class="tnums">0 pins</span>
+    <div class="absolute top-3 left-3 z-[400] px-3 py-1.5 rounded-xl app-surface border shadow-md text-xs font-semibold flex items-center flex-wrap gap-2 max-w-[calc(100%-24px)]">
+      <span id="mapMarkerCount" class="tnums">0 個車場</span>
       <span class="opacity-30">|</span>
-      <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>≥20</span>
-      <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>1–19</span>
-      <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>0</span>
-      <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-500"></span><span id="lblMapStale">未更新</span></span>
+      <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-700"></span>≥20</span>
+      <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>1–19</span>
+      <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>0</span>
+      <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span><span id="lblMapStale">未更新</span></span>
     </div>
 
     <!-- Floating Map GPS Recenter FAB -->
-    <button id="btnMapGps" type="button" aria-label="Recenter GPS" class="absolute right-3 bottom-4 z-[400] w-11 h-11 rounded-2xl app-surface border shadow-lg flex items-center justify-center active:scale-95 transition">
-      <svg class="w-5 h-5 text-amber-700 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+    <button id="btnMapGps" type="button" aria-label="Recenter GPS" class="absolute right-3 bottom-4 z-[400] h-11 px-3 rounded-2xl app-surface border shadow-lg flex items-center gap-1.5 text-xs font-bold active:scale-95 transition">
+      <svg class="w-4 h-4 text-amber-700 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+      <span id="lblMapGps">定位</span>
     </button>
 
     <!-- 1-Tap Selected Pin Bottom Preview Card -->
@@ -232,50 +231,62 @@
   <div id="filterSheet" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
     <div class="app-surface w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[86vh] flex flex-col border-t sm:border" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
       <div class="px-4 py-3.5 border-b flex items-center justify-between" style="border-color: var(--border);">
-        <h2 id="sheetTitle" class="font-bold text-sm">🐾 地區篩選同實時狀態</h2>
-        <button id="btnCloseSheet" type="button" class="w-9 h-9 rounded-xl app-chip flex items-center justify-center font-bold text-base">×</button>
+        <h2 id="sheetTitle" class="font-bold text-base">🐾 地區篩選與設定</h2>
+        <button id="btnCloseSheet" type="button" class="h-10 px-3 rounded-xl app-chip flex items-center justify-center font-bold text-xs">關閉</button>
       </div>
       <div class="p-4 overflow-y-auto space-y-4 text-xs">
         <div class="space-y-2">
-          <div id="lblSheetRegion" class="font-bold">區域同 18 區</div>
-          <div id="regionPills" class="grid grid-cols-4 gap-1.5">
-            <button type="button" data-region="ALL" class="region-btn h-10 rounded-xl text-xs font-semibold transition">全港</button>
-            <button type="button" data-region="HKI" class="region-btn h-10 rounded-xl text-xs font-semibold transition">香港島</button>
-            <button type="button" data-region="KLN" class="region-btn h-10 rounded-xl text-xs font-semibold transition">九龍</button>
-            <button type="button" data-region="NT" class="region-btn h-10 rounded-xl text-xs font-semibold transition">新界</button>
+          <div id="lblSheetDisplay" class="font-bold text-sm">顯示與自動更新</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btnTheme" type="button" class="h-11 px-2.5 rounded-xl app-chip border text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <svg id="themeIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+              <span id="lblTheme">日/夜間</span>
+            </button>
+            <button id="btnAutoRefresh" type="button" class="h-11 px-2.5 rounded-xl app-chip border text-xs font-bold transition">自動更新：關</button>
+            <button id="btnLang" type="button" class="h-11 px-2.5 rounded-xl app-chip border text-xs font-bold transition">English</button>
           </div>
-          <select id="districtSelect" aria-label="District" class="w-full h-10 text-xs font-semibold app-surface-2 border rounded-xl px-3 focus:outline-none">
+        </div>
+
+        <div class="space-y-2">
+          <div id="lblSheetRegion" class="font-bold text-sm">區域同 18 區</div>
+          <div id="regionPills" class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-region="ALL" class="region-btn h-11 rounded-xl text-xs font-semibold transition">全港</button>
+            <button type="button" data-region="HKI" class="region-btn h-11 rounded-xl text-xs font-semibold transition">香港島</button>
+            <button type="button" data-region="KLN" class="region-btn h-11 rounded-xl text-xs font-semibold transition">九龍</button>
+            <button type="button" data-region="NT" class="region-btn h-11 rounded-xl text-xs font-semibold transition">新界</button>
+          </div>
+          <select id="districtSelect" aria-label="District" class="w-full h-11 text-base font-semibold app-surface-2 border rounded-xl px-3 focus:outline-none">
             <option value="ALL">全部18區</option>
           </select>
         </div>
 
         <div class="space-y-2">
-          <div id="lblSheetHealth" class="font-bold">實時數據狀態（data.gov.hk + 官方私營）</div>
+          <div id="lblSheetHealth" class="font-bold text-sm">實時數據狀態（運輸署 + 官方商場）</div>
           <div class="grid grid-cols-4 gap-2 text-center">
             <div class="app-surface-2 border rounded-xl p-2">
               <div id="kpiTotal" class="tnums text-base font-extrabold">0</div>
-              <div id="lblKpiTotal" class="text-[10px] app-muted">總車場</div>
+              <div id="lblKpiTotal" class="text-xs app-muted">總車場</div>
             </div>
-            <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2">
-              <div id="kpiAvail" class="tnums text-base font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
-              <div id="lblKpiAvail" class="text-[10px] text-emerald-700 dark:text-emerald-400">實時有位</div>
+            <div class="bg-emerald-500/10 border border-emerald-600/30 rounded-xl p-2">
+              <div id="kpiAvail" class="tnums text-base font-extrabold text-emerald-700 dark:text-emerald-400">0</div>
+              <div id="lblKpiAvail" class="text-xs text-emerald-800 dark:text-emerald-300">實時有位</div>
             </div>
-            <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-2">
-              <div id="kpiStale" class="tnums text-base font-extrabold text-amber-700 dark:text-amber-400">0</div>
-              <div id="lblKpiStale" class="text-[10px] text-amber-700 dark:text-amber-400">&gt;1小時未更新</div>
+            <div class="bg-slate-500/10 border border-slate-500/30 rounded-xl p-2">
+              <div id="kpiStale" class="tnums text-base font-extrabold text-slate-700 dark:text-slate-300">0</div>
+              <div id="lblKpiStale" class="text-xs text-slate-700 dark:text-slate-300">逾1小時</div>
             </div>
             <div class="bg-violet-500/10 border border-violet-500/30 rounded-xl p-2">
-              <div id="kpiMalls" class="tnums text-base font-extrabold text-violet-600 dark:text-violet-400">0</div>
-              <div id="lblKpiMalls" class="text-[10px] text-violet-700 dark:text-violet-400">實時商場</div>
+              <div id="kpiMalls" class="tnums text-base font-extrabold text-violet-700 dark:text-violet-400">0</div>
+              <div id="lblKpiMalls" class="text-xs text-violet-800 dark:text-violet-300">實時商場</div>
             </div>
           </div>
         </div>
 
         <div class="space-y-2">
-          <button id="btnFullSync" type="button" class="w-full h-10 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">重新載入完整停車場資料（含名稱/收費）</button>
+          <button id="btnFullSync" type="button" class="w-full h-11 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">重新載入完整停車場資料（含名稱/收費）</button>
           <div class="flex items-center justify-between pt-1">
-            <button id="btnResetFilters" type="button" class="h-9 px-3 rounded-xl app-chip font-semibold">重設篩選</button>
-            <button id="btnResetFavs" type="button" class="h-9 px-3 rounded-xl text-rose-600 dark:text-rose-400 font-semibold">清除所有最愛</button>
+            <button id="btnResetFilters" type="button" class="h-11 px-4 rounded-xl app-chip font-semibold">重設篩選</button>
+            <button id="btnResetFavs" type="button" class="h-11 px-4 rounded-xl text-rose-700 dark:text-rose-400 font-semibold">清除所有最愛</button>
           </div>
         </div>
       </div>
@@ -284,24 +295,24 @@
 
   <!-- Fixed Bottom Thumb-Zone Navigation Bar -->
   <nav class="bottom-nav fixed bottom-0 inset-x-0 z-40">
-    <div class="max-w-3xl mx-auto grid grid-cols-5 h-14">
-      <button id="tabList" type="button" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition">
+    <div class="max-w-3xl mx-auto grid grid-cols-5 h-15 py-1">
+      <button id="tabList" type="button" class="flex flex-col items-center justify-center gap-0.5 text-xs font-semibold transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         <span id="lblTabList">清單</span>
       </button>
-      <button id="tabMap" type="button" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition">
+      <button id="tabMap" type="button" class="flex flex-col items-center justify-center gap-0.5 text-xs font-semibold transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l5.447 2.724A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
         <span id="lblTabMap">地圖</span>
       </button>
-      <button id="tabSaved" type="button" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition">
+      <button id="tabSaved" type="button" class="flex flex-col items-center justify-center gap-0.5 text-xs font-semibold transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
         <span id="lblTabSaved">最愛</span>
       </button>
-      <button id="tabFilters" type="button" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition">
+      <button id="tabFilters" type="button" class="flex flex-col items-center justify-center gap-0.5 text-xs font-semibold transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg>
-        <span id="lblTabFilters">狀態</span>
+        <span id="lblTabFilters">篩選</span>
       </button>
-      <button id="tabSync" type="button" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-400 active:scale-95 transition">
+      <button id="tabSync" type="button" class="flex flex-col items-center justify-center gap-0.5 text-xs font-semibold text-amber-800 dark:text-amber-300 active:scale-95 transition">
         <svg id="refreshIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.64 18.36A9 9 0 0019.07 14M18.36 5.64A9 9 0 004.93 10"/></svg>
         <span id="lblTabSync">更新</span>
       </button>
@@ -357,14 +368,14 @@
       prevVacMap: safeGet("hkpark_prev_vac", {}),
       lang: safeGet("hkpark_lang", "zh"),
       theme: safeGet("hkpark_theme", "auto"),
-      region: qs.get("r") || "ALL",
-      district: qs.get("d") || "ALL",
+      region: qs.get("r") || safeGet("hkpark_region", "ALL"),
+      district: qs.get("d") || safeGet("hkpark_district", "ALL"),
       search: qs.get("q") || "",
       onlyMall: qs.get("mall") === "1",
       onlyAvailable: true,
       onlyEV: qs.get("ev") === "1",
       onlyFav: qs.get("fav") === "1",
-      sortBy: "distance",
+      sortBy: "vacancy",
       viewMode: qs.get("view") === "map" ? "map" : "list",
       userLoc: { lat: 22.3119, lng: 114.1707, label: "油尖旺", isGps: false, accuracy: 0 },
       favourites: new Set(safeGet("hkpark_favs", [])),
@@ -403,7 +414,7 @@
     function applyTheme() {
       const dark = isDarkActive();
       document.documentElement.classList.toggle("dark", dark);
-      document.getElementById("metaThemeColor").setAttribute("content", dark ? "#0c1020" : "#141a30");
+      document.getElementById("metaThemeColor").setAttribute("content", dark ? "#0c1020" : "#fbf8f1");
       document.getElementById("themeIcon").innerHTML = dark
         ? '<circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>'
         : '<path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>';
@@ -455,16 +466,34 @@
 
     function isAvailable(c) { return c.vt !== "C" && (c.vt === "B" ? c.vac >= 1 : c.vac > 0); }
     function vacancySortScore(c) {
+      if (c.vt === "C") return -3;
       if (c.vac < 0) return -2;
-      if (c.vt === "B") return c.vac >= 1 ? 15 : 0;
-      return isStale(c) ? Math.min(c.vac, 5) : c.vac;
+      if (c.vac === 0) return 0;
+      if (c.vt === "B") return isStale(c) ? 0.4 : 15;
+      return isStale(c) ? (0.5 + Math.min(c.vac, 999) / 10000) : c.vac;
+    }
+
+    function buildGoogleReviewsUrl(c, zh) {
+      const raw = (zh ? c.zh : c.en) || c.zh || c.en || "";
+      const parts = [raw];
+      if (zh) {
+        if (!/停車場|車場|泊/.test(raw)) parts.push("停車場");
+        if (c.d && !raw.includes(c.d.replace("區", ""))) parts.push(c.d);
+        if (!/香港/.test(raw)) parts.push("香港");
+      } else {
+        if (!/car\s*park|parking/i.test(raw)) parts.push("Car Park");
+        const dEn = DISTRICT_EN[c.d] || "";
+        if (dEn && !raw.toLowerCase().includes(dEn.toLowerCase())) parts.push(dEn);
+        if (!/hong\s*kong|\bhk\b/i.test(raw)) parts.push("Hong Kong");
+      }
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parts.join(" "))}`;
     }
 
     function findPlanB(target) {
       if (!target.lat || !target.lng) return null;
       let best = null;
       for (const c of state.carparks) {
-        if (c.id === target.id || !c.lat || !c.lng || isStale(c) || c.vac < 5) continue;
+        if (c.id === target.id || c.vt === "C" || !c.lat || !c.lng || isStale(c) || c.vac < 5) continue;
         if (normNameJs(c.zh) === normNameJs(target.zh) || normNameJs(c.en) === normNameJs(target.en)) continue;
         const km = haversineKm(target.lat, target.lng, c.lat, c.lng);
         if (km !== null && km <= 0.4) {
@@ -480,9 +509,9 @@
       if (c.vt === "C") return { bg: "bg-slate-500 text-white", num: "—", sub: zh ? "關閉" : "CLOSED", hex: "#475569", fg: "#fff" };
       if (c.vac < 0) return { bg: "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300", num: "—", sub: zh ? "暫無" : "N/A", hex: "#64748b", fg: "#fff" };
       if (c.vac === 0) return { bg: "bg-rose-600 text-white", num: "0", sub: zh ? "滿座" : "FULL", hex: "#e11d48", fg: "#fff" };
-      if (isStale(c)) return { bg: "bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/40", num: c.vt === "B" ? (zh ? "有位" : "OPEN") : String(c.vac), sub: zh ? "未更新" : "Old", hex: "#64748b", fg: "#fff" };
-      if (c.vt === "B") return { bg: "bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30", num: zh ? "有位" : "OPEN", sub: zh ? "空置" : "Avail", hex: "#059669", fg: "#fff" };
-      if (c.vac >= 20) return { bg: "bg-emerald-600 text-white", num: c.vacPlus ? `${c.vac}+` : String(c.vac), sub: zh ? "空位" : "open", hex: "#059669", fg: "#fff" };
+      if (isStale(c)) return { bg: "bg-slate-200/90 dark:bg-slate-700/90 text-slate-700 dark:text-slate-200 border border-dashed border-slate-400 dark:border-slate-500", num: c.vt === "B" ? (zh ? "有位" : "OPEN") : String(c.vac), sub: zh ? "未更新" : "Old", hex: "#64748b", fg: "#fff" };
+      if (c.vt === "B") return { bg: "bg-emerald-700/15 text-emerald-800 dark:text-emerald-300 border border-emerald-600/35", num: zh ? "有位" : "OPEN", sub: zh ? "空置" : "Avail", hex: "#047857", fg: "#fff" };
+      if (c.vac >= 20) return { bg: "bg-emerald-700 text-white", num: c.vacPlus ? `${c.vac}+` : String(c.vac), sub: zh ? "空位" : "open", hex: "#047857", fg: "#fff" };
       return { bg: "bg-amber-400 text-slate-950", num: String(c.vac), sub: zh ? "少量" : "low", hex: "#f59e0b", fg: "#0c1020" };
     }
 
@@ -501,8 +530,19 @@
       else { state.district = "ALL"; selSheet.value = "ALL"; selInline.value = "ALL"; }
     }
 
+    const AREA_ALIASES = [
+      { kws: ["銅鑼灣", "causeway bay", "cwb"], box: [22.275, 22.285, 114.180, 114.194] },
+      { kws: ["尖沙咀", "tsim sha tsui", "tst"], box: [22.293, 22.305, 114.165, 114.180] },
+      { kws: ["旺角", "mong kok", "mongkok", "mk"], box: [22.313, 22.326, 114.165, 114.176] },
+      { kws: ["中環", "central"], box: [22.277, 22.288, 114.152, 114.166] },
+      { kws: ["太古", "太古城", "taikoo", "cityplaza"], box: [22.282, 22.290, 114.209, 114.223] },
+      { kws: ["將軍澳", "tseung kwan o", "tko"], box: [22.300, 22.328, 114.250, 114.274] },
+      { kws: ["荃灣西", "tsuen wan west"], box: [22.364, 22.374, 114.104, 114.118] }
+    ];
+
     function getFilteredCarparks() {
       const q = state.search.trim().toLowerCase();
+      const matchedAlias = q ? AREA_ALIASES.find(a => a.kws.some(k => q === k || (q.length >= 2 && k.includes(q)))) : null;
       const bypassAvail = q.length > 0 || state.onlyFav;
       const filtered = [];
       for (const c of state.carparks) {
@@ -514,7 +554,10 @@
         if (state.onlyFav && !state.favourites.has(c.id)) continue;
         if (q) {
           const hay = `${c.zh} ${c.en} ${c.addr} ${c.d} ${DISTRICT_EN[c.d] || ""}`.toLowerCase();
-          if (!hay.includes(q)) continue;
+          const inBox = matchedAlias && c.lat && c.lng &&
+            c.lat >= matchedAlias.box[0] && c.lat <= matchedAlias.box[1] &&
+            c.lng >= matchedAlias.box[2] && c.lng <= matchedAlias.box[3];
+          if (!hay.includes(q) && !inBox) continue;
         }
         const distKm = state.userLoc ? haversineKm(state.userLoc.lat, state.userLoc.lng, c.lat, c.lng) : null;
         filtered.push({ ...c, _dist: distKm });
@@ -541,23 +584,26 @@
       const zh = state.lang === "zh";
       document.getElementById("savedStripTitle").textContent = zh ? "🐾 一家常用停車場" : "🐾 Family Saved Carparks";
       document.getElementById("btnClearSavedFilter").textContent = zh ? "全部最愛" : "See all";
-      const favs = state.carparks.filter(c => state.favourites.has(c.id)).slice(0, 6);
+      const favs = state.carparks
+        .filter(c => state.favourites.has(c.id))
+        .sort((a, b) => vacancySortScore(b) - vacancySortScore(a) || (a._dist ?? Infinity) - (b._dist ?? Infinity))
+        .slice(0, 6);
       strip.innerHTML = favs.map(c => {
         const b = getBadgeStyle(c);
         const mapHref = (c.lat && c.lng) ? `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.zh)}`;
-        const trendHtml = c.delta ? `<span class="text-[10px] font-bold ${c.delta < 0 ? "text-rose-500" : "text-emerald-500"}">${c.delta > 0 ? "↑+" + c.delta : "↓" + c.delta}</span>` : "";
+        const trendHtml = c.delta ? `<span class="text-xs font-bold ${c.delta < 0 ? "text-rose-700 dark:text-rose-400" : "text-emerald-700 dark:text-emerald-400"}">${c.delta > 0 ? "↑+" + c.delta : "↓" + c.delta}</span>` : "";
         return `
-          <div class="snap-start shrink-0 w-40 app-surface border rounded-2xl p-2.5 flex flex-col justify-between gap-2 shadow-xs">
-            <div data-toggle-id="${escapeHtml(c.id)}" class="card-header cursor-pointer min-w-0">
+          <div class="snap-start shrink-0 w-44 app-surface border rounded-2xl p-2.5 flex flex-col justify-between gap-2 shadow-xs">
+            <div data-jump-id="${escapeHtml(c.id)}" class="saved-jump cursor-pointer min-w-0">
               <div class="font-bold text-xs truncate">${escapeHtml(zh ? c.zh : c.en)}</div>
-              <div class="text-[10px] app-muted truncate mt-0.5">${escapeHtml(c.hr || (zh ? c.d : (DISTRICT_EN[c.d] || c.d)))}</div>
+              <div class="text-xs app-muted truncate mt-0.5">${escapeHtml(c.hr || (zh ? c.d : (DISTRICT_EN[c.d] || c.d)))}</div>
             </div>
-            <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-2">
               <div class="flex items-baseline gap-1">
                 <span class="tnums px-2 py-0.5 rounded-lg text-xs font-extrabold ${b.bg}">${escapeHtml(b.num)}</span>
                 ${trendHtml}
               </div>
-              <a href="${mapHref}" target="_blank" rel="noopener noreferrer" aria-label="Navigate" class="nav-btn-pill w-8 h-8 rounded-xl flex items-center justify-center shrink-0">${navSvg("w-3.5 h-3.5")}</a>
+              <a href="${mapHref}" target="_blank" rel="noopener noreferrer" aria-label="Navigate" class="nav-btn-pill h-9 px-2.5 rounded-xl flex items-center gap-1 text-xs font-bold shrink-0">${navSvg("w-3.5 h-3.5")}<span>${zh ? "導航" : "Go"}</span></a>
             </div>
           </div>`;
       }).join("");
@@ -566,22 +612,28 @@
     function renderStaticLabels() {
       const zh = state.lang === "zh";
       document.getElementById("appTitle").textContent = zh ? "Nic Nic & Jaa Jaa 搵位" : "Nic Nic & Jaa Jaa Park";
-      document.getElementById("bannerTitle").textContent = zh ? "EX30 出車搵位" : "EX30 Road Trip";
+      document.getElementById("bannerTitle").textContent = zh ? "出車搵位" : "Ready to Park";
       document.getElementById("bannerSub").textContent = zh ? "全港實時停車場空位" : "Live HK Parking";
-      document.getElementById("btnLang").textContent = zh ? "EN" : "繁中";
-      document.getElementById("searchInput").placeholder = zh ? "搜尋商場、地區或停車場（自動顯示滿座）..." : "Search mall, district or carpark (incl. full)...";
-      document.getElementById("lblInlineGps").textContent = state.userLoc.isGps ? (zh ? "已定位" : "GPS") : (zh ? "定位" : "GPS");
+      document.getElementById("lblHeaderSettings").textContent = zh ? "設定" : "Settings";
+      document.getElementById("lblSheetDisplay").textContent = zh ? "顯示與自動更新" : "Display & Auto-Refresh";
+      document.getElementById("lblTheme").textContent = isDarkActive() ? (zh ? "夜間模式" : "Dark") : (zh ? "日間模式" : "Light");
+      document.getElementById("btnAutoRefresh").textContent = state.autoRefresh ? (zh ? "自動更新：開" : "Auto: ON") : (zh ? "自動更新：關" : "Auto: OFF");
+      document.getElementById("btnLang").textContent = zh ? "English" : "繁體中文";
+      document.getElementById("btnCloseSheet").textContent = zh ? "關閉" : "Close";
+      document.getElementById("searchInput").placeholder = zh ? "搜尋商場、銅鑼灣、尖沙咀或停車場..." : "Search mall, CWB, TST or carpark...";
+      document.getElementById("lblInlineGps").textContent = state.userLoc.isGps ? (zh ? "已定位" : "GPS On") : (zh ? "定位" : "GPS");
+      document.getElementById("lblMapGps").textContent = zh ? "定位" : "GPS";
       document.getElementById("resultCountSuffix").textContent = zh ? "個停車場" : "carparks";
       document.getElementById("bypassNotice").textContent = zh ? "(含滿座)" : "(incl. full)";
       document.getElementById("chipMall").textContent = zh ? "商場" : "Malls";
       document.getElementById("chipAvail").textContent = zh ? "只睇有位" : "Available";
-      document.getElementById("chipEV").textContent = zh ? "EV 充電" : "EV";
-      document.getElementById("sheetTitle").textContent = zh ? "🐾 地區篩選同實時狀態" : "🐾 District Filter & Feed Health";
+      document.getElementById("chipEV").textContent = zh ? "電動車充電" : "EV";
+      document.getElementById("sheetTitle").textContent = zh ? "🐾 地區篩選與設定" : "🐾 Filters & Settings";
       document.getElementById("lblSheetRegion").textContent = zh ? "區域同 18 區" : "Region & 18 Districts";
-      document.getElementById("lblSheetHealth").textContent = zh ? "實時數據狀態（data.gov.hk + 官方私營）" : "Live Data Health (data.gov.hk + Private)";
+      document.getElementById("lblSheetHealth").textContent = zh ? "實時數據狀態（運輸署 + 官方商場）" : "Live Data Health (TD + Malls)";
       document.getElementById("lblKpiTotal").textContent = zh ? "總車場" : "Total";
       document.getElementById("lblKpiAvail").textContent = zh ? "實時有位" : "Live Open";
-      document.getElementById("lblKpiStale").textContent = zh ? ">1小時未更新" : ">1h Stale";
+      document.getElementById("lblKpiStale").textContent = zh ? "逾1小時" : ">1h Old";
       document.getElementById("lblKpiMalls").textContent = zh ? "實時商場" : "Live Malls";
       document.getElementById("btnFullSync").textContent = zh ? "重新載入完整停車場資料（含名稱/收費）" : "Reload Full Carpark Metadata & Rates";
       document.getElementById("btnResetFilters").textContent = zh ? "重設篩選" : "Reset Filters";
@@ -590,29 +642,30 @@
       document.getElementById("lblTabList").textContent = zh ? "清單" : "List";
       document.getElementById("lblTabMap").textContent = zh ? "地圖" : "Map";
       document.getElementById("lblTabSaved").textContent = zh ? (state.favourites.size ? `最愛(${state.favourites.size})` : "最愛") : (state.favourites.size ? `Saved(${state.favourites.size})` : "Saved");
-      document.getElementById("lblTabFilters").textContent = zh ? "狀態" : "Status";
+      document.getElementById("lblTabFilters").textContent = zh ? "篩選" : "Filter";
       document.getElementById("lblTabSync").textContent = zh ? "更新" : "Sync";
       document.getElementById("lblMapStale").textContent = zh ? "未更新" : "Old";
 
       const sortSel = document.getElementById("sortSelect");
-      sortSel.options[0].text = zh ? "最近距離" : "Nearest";
-      sortSel.options[1].text = zh ? "最多空位" : "Most Open";
+      sortSel.options[0].text = zh ? "最多空位" : "Most Open";
+      sortSel.options[1].text = zh ? "最近距離" : "Nearest";
       sortSel.options[2].text = zh ? "名稱排序" : "Name A–Z";
+      sortSel.value = state.sortBy;
 
       const regMap = zh ? { ALL: "全港", HKI: "港島", KLN: "九龍", NT: "新界" } : { ALL: "All", HKI: "HKI", KLN: "KLN", NT: "NT" };
       document.querySelectorAll(".inline-region-btn").forEach(btn => {
         btn.textContent = regMap[btn.dataset.region];
         btn.className = btn.dataset.region === state.region
-          ? "inline-region-btn h-8 px-2.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition"
-          : "inline-region-btn h-8 px-2.5 rounded-xl text-xs font-semibold app-chip border transition";
+          ? "inline-region-btn h-9 px-3 rounded-xl text-xs font-bold bg-slate-900 dark:bg-amber-400 text-white dark:text-slate-950 transition"
+          : "inline-region-btn h-9 px-3 rounded-xl text-xs font-semibold app-chip border transition";
       });
 
       const regSheetMap = zh ? { ALL: "全港", HKI: "香港島", KLN: "九龍", NT: "新界" } : { ALL: "All HK", HKI: "HKI", KLN: "Kowloon", NT: "NT" };
       document.querySelectorAll(".region-btn").forEach(btn => {
         btn.textContent = regSheetMap[btn.dataset.region];
         btn.className = btn.dataset.region === state.region
-          ? "region-btn h-10 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition"
-          : "region-btn h-10 rounded-xl text-xs font-semibold app-chip border transition";
+          ? "region-btn h-11 rounded-xl text-xs font-bold bg-slate-900 dark:bg-amber-400 text-white dark:text-slate-950 transition"
+          : "region-btn h-11 rounded-xl text-xs font-semibold app-chip border transition";
       });
 
       const hasAnyFilter = state.region !== "ALL" || state.district !== "ALL" || state.onlyMall || state.onlyEV || state.onlyFav || !state.onlyAvailable || state.search.trim().length > 0;
@@ -620,25 +673,25 @@
 
       const setChip = (id, active, cls) => {
         document.getElementById(id).className = active
-          ? `shrink-0 h-8 px-2.5 rounded-full text-xs font-bold border transition ${cls}`
-          : "shrink-0 h-8 px-2.5 rounded-full text-xs font-semibold border app-chip transition";
+          ? `shrink-0 h-9 px-3 rounded-full text-xs font-bold border transition ${cls}`
+          : "shrink-0 h-9 px-3 rounded-full text-xs font-semibold border app-chip transition";
       };
       const isBypass = state.search.trim().length > 0 || state.onlyFav;
       if (isBypass && state.onlyAvailable) {
-        document.getElementById("chipAvail").className = "shrink-0 h-8 px-2.5 rounded-full text-xs font-semibold border border-dashed app-chip opacity-60 transition";
+        document.getElementById("chipAvail").className = "shrink-0 h-9 px-3 rounded-full text-xs font-semibold border border-dashed app-surface app-muted transition";
       } else {
-        setChip("chipAvail", state.onlyAvailable, "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300");
+        setChip("chipAvail", state.onlyAvailable, "border-emerald-700 bg-emerald-700/15 text-emerald-800 dark:text-emerald-300");
       }
-      setChip("chipMall", state.onlyMall, "border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-300");
-      setChip("chipEV", state.onlyEV, "border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-300");
+      setChip("chipMall", state.onlyMall, "border-slate-800 dark:border-amber-400 bg-slate-900/10 dark:bg-amber-400/15 text-slate-900 dark:text-amber-200");
+      setChip("chipEV", state.onlyEV, "border-sky-600 bg-sky-500/15 text-sky-800 dark:text-sky-300");
 
-      const tabActive = "text-amber-700 dark:text-amber-400";
-      const tabIdle = "text-slate-500 dark:text-slate-400";
-      document.getElementById("tabList").className = `flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${state.viewMode === "list" && !state.onlyFav ? tabActive : tabIdle}`;
-      document.getElementById("tabMap").className = `flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${state.viewMode === "map" ? tabActive : tabIdle}`;
-      document.getElementById("tabSaved").className = `flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${state.viewMode === "list" && state.onlyFav ? tabActive : tabIdle}`;
+      const tabActive = "text-amber-800 dark:text-amber-300";
+      const tabIdle = "text-slate-600 dark:text-slate-400";
+      document.getElementById("tabList").className = `flex flex-col items-center justify-center gap-0.5 text-xs font-semibold transition ${state.viewMode === "list" && !state.onlyFav ? tabActive : tabIdle}`;
+      document.getElementById("tabMap").className = `flex flex-col items-center justify-center gap-0.5 text-xs font-semibold transition ${state.viewMode === "map" ? tabActive : tabIdle}`;
+      document.getElementById("tabSaved").className = `flex flex-col items-center justify-center gap-0.5 text-xs font-semibold transition ${state.viewMode === "list" && state.onlyFav ? tabActive : tabIdle}`;
       const hasSheetFilter = state.region !== "ALL" || state.district !== "ALL";
-      document.getElementById("tabFilters").className = `flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${hasSheetFilter ? tabActive : tabIdle}`;
+      document.getElementById("tabFilters").className = `flex flex-col items-center justify-center gap-0.5 text-xs font-semibold transition ${hasSheetFilter ? tabActive : tabIdle}`;
 
       document.getElementById("activeFilterSummary").textContent = state.district !== "ALL"
         ? `· ${zh ? state.district : (DISTRICT_EN[state.district] || state.district)}`
@@ -648,19 +701,19 @@
       const liveDot = document.getElementById("liveDot");
       const liveLabel = document.getElementById("liveLabel");
       if (state.isLive) {
-        liveBadge.className = "inline-flex items-center gap-1 font-semibold text-emerald-400";
-        liveDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse";
+        liveBadge.className = "inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400";
+        liveDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse shrink-0";
         liveLabel.textContent = zh ? "即時連線" : "LIVE";
       } else {
-        liveBadge.className = "inline-flex items-center gap-1 font-semibold text-amber-300";
-        liveDot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
-        liveLabel.textContent = zh ? "最新快取" : "CACHED";
+        liveBadge.className = "inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300";
+        liveDot.className = "w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0";
+        liveLabel.textContent = zh ? "暫存資料" : "CACHED";
       }
-      document.getElementById("syncTimeText").textContent = state.lastSyncedAt;
+      document.getElementById("syncTimeText").textContent = state.isLive ? state.lastSyncedAt : BOOTSTRAP_TIME.slice(5);
 
       document.getElementById("btnAutoRefresh").className = state.autoRefresh
-        ? "h-9 px-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold transition"
-        : "h-9 px-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-100/90 text-xs font-semibold transition border border-amber-400/25";
+        ? "h-11 px-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold transition"
+        : "h-11 px-2.5 rounded-xl app-chip border text-xs font-bold transition";
     }
 
     function renderList(filtered) {
@@ -669,10 +722,15 @@
       const zh = state.lang === "zh";
 
       if (!filtered.length) {
+        const qClean = state.search.trim();
+        const fallbackUrl = qClean ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(qClean + (zh ? " 停車場 香港" : " Car Park Hong Kong"))}` : "";
         container.innerHTML = `
-          <div class="app-surface rounded-2xl border p-8 text-center space-y-2">
-            <div class="text-sm font-bold">${zh ? "搵唔到符合條件嘅停車場" : "No matching carparks"}</div>
-            <div class="text-xs app-muted">${zh ? "試下按「重設」或者轉其他地區" : "Try Reset or switching district filters"}</div>
+          <div class="app-surface rounded-2xl border p-6 text-center space-y-3">
+            <div class="text-base font-bold">${zh ? "搵唔到符合條件嘅停車場" : "No matching carparks"}</div>
+            <div class="text-xs app-muted leading-relaxed">${qClean
+              ? (zh ? `「${escapeHtml(qClean)}」可能暫未接入政府開放數據，或者未符合目前篩選條件。` : `"${escapeHtml(qClean)}" may not publish live data to data.gov.hk yet, or is hidden by filters.`)
+              : (zh ? "試下按「重設」或者轉其他地區" : "Try Reset or switching district filters")}</div>
+            ${fallbackUrl ? `<a href="${escapeHtml(fallbackUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-xl nav-btn-pill text-xs font-bold">★ ${zh ? `喺 Google 地圖搵「${escapeHtml(qClean)} 停車場」↗` : `Search "${escapeHtml(qClean)}" on Google Maps ↗`}</a>` : ""}
           </div>`;
         loadMoreWrap.classList.add("hidden");
         return;
@@ -683,54 +741,59 @@
         const b = getBadgeStyle(c);
         const title = zh ? c.zh : c.en;
         const distLabel = zh ? c.d : (DISTRICT_EN[c.d] || c.d);
-        const kmStr = c._dist != null ? (c._dist < 1 ? `${Math.round(c._dist * 1000)}m` : `${c._dist.toFixed(1)}km`) : "";
+        const kmStr = (state.userLoc.isGps && c._dist != null) ? (c._dist < 1 ? `${Math.round(c._dist * 1000)}m` : `${c._dist.toFixed(1)}km`) : "";
         const isFav = state.favourites.has(c.id);
         const isExp = state.expandedIds.has(c.id);
         const mapHref = (c.lat && c.lng) ? `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.zh)}`;
+        const gReviewHref = buildGoogleReviewsUrl(c, zh);
 
-        const evLabel = c.evVac !== null && c.evVac !== undefined ? `EV ${c.evVac}${zh ? "位" : ""}` : (c.ev ? "EV" : "");
+        const evLabel = c.evVac !== null && c.evVac !== undefined ? (c.evVac === 0 ? (zh ? "充電位滿" : "EV Full") : `EV ${c.evVac}${zh ? "位" : ""}`) : (c.ev ? (zh ? "有充電" : "EV") : "");
         const privTag = c.src === "private-live" ? (c.mall ? (zh ? "商場實時" : "Mall Live") : (zh ? "官方實時" : "Official Live")) : "";
-        const metaParts = [kmStr, distLabel, privTag || (c.mall ? (zh ? "商場" : "Mall") : ""), c.hr, c.h ? `↕${c.h}` : ""].filter(Boolean);
-        const trendHtml = c.delta ? `<span class="tnums text-[10px] font-bold ${c.delta < 0 ? "text-rose-500" : "text-emerald-500"}">${c.delta > 0 ? "↑+" + c.delta : "↓" + c.delta}</span>` : "";
+        const metaParts = [kmStr, distLabel, privTag || (c.mall ? (zh ? "商場" : "Mall") : ""), c.hr, c.h ? (zh ? `限高${c.h}` : `H:${c.h}`) : ""].filter(Boolean);
+        const trendHtml = c.delta ? `<span class="tnums text-xs font-bold ${c.delta < 0 ? "text-rose-700 dark:text-rose-400" : "text-emerald-700 dark:text-emerald-400"}">${c.delta > 0 ? "↑+" + c.delta : "↓" + c.delta}</span>` : "";
 
         const needsPlanB = c.vac === 0 || (c.vt !== "B" && c.vac > 0 && c.vac <= 5) || isStale(c);
         const planB = needsPlanB ? findPlanB(c) : null;
         const planBHtml = planB ? `
-          <div class="px-3 py-1.5 border-t app-surface-2 flex items-center justify-between gap-2 text-[11px]" style="border-color: var(--border);">
+          <div class="px-3 py-2 border-t app-surface-2 flex items-center justify-between gap-2 text-xs" style="border-color: var(--border);">
             <div class="truncate">
-              <span class="font-bold text-amber-700 dark:text-amber-300">Plan B:</span>
+              <span class="font-bold text-amber-800 dark:text-amber-300">${zh ? "後備車場：" : "Backup: "}</span>
               <span class="font-semibold">${escapeHtml(zh ? planB.zh : planB.en)}</span>
-              <span class="app-muted">· ${planB._distM}m · ${planB.vac}${zh ? "位" : " open"}</span>
+              <span class="app-muted">· ${planB._distM}m · ${planB.vac}${zh ? "位" : " open"}${planB.h ? (zh ? ` · 限高${planB.h}` : ` · ${planB.h}`) : ""}</span>
             </div>
-            <a href="https://www.google.com/maps/dir/?api=1&destination=${planB.lat},${planB.lng}" target="_blank" rel="noopener noreferrer" class="shrink-0 h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center">${zh ? "轉場" : "Go"}</a>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=${planB.lat},${planB.lng}" target="_blank" rel="noopener noreferrer" class="shrink-0 h-9 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center">${zh ? "轉場" : "Go"}</a>
           </div>` : "";
 
         return `
-          <article class="app-surface rounded-2xl border shadow-xs overflow-hidden transition">
+          <article id="card-${escapeHtml(c.id)}" class="app-surface rounded-2xl border shadow-xs overflow-hidden transition">
             <div class="p-3 flex items-center gap-2.5">
-              <div class="tnums min-w-[3.5rem] h-14 px-1.5 rounded-xl flex flex-col items-center justify-center shrink-0 ${b.bg}">
+              <div class="tnums min-w-[3.75rem] h-[3.75rem] px-1.5 rounded-xl flex flex-col items-center justify-center shrink-0 ${b.bg}">
                 <span class="${b.num.length >= 4 ? 'text-base' : 'text-lg'} font-black leading-none">${escapeHtml(b.num)}</span>
-                <span class="text-[9px] font-bold mt-0.5 leading-none opacity-90">${escapeHtml(b.sub)}</span>
+                <span class="text-[11px] font-bold mt-1 leading-none">${escapeHtml(b.sub)}</span>
               </div>
 
-              <div data-toggle-id="${escapeHtml(c.id)}" class="card-header flex-1 min-w-0 cursor-pointer select-none">
-                <div class="flex items-center gap-1.5">
-                  <h3 class="font-bold text-sm leading-snug truncate">${escapeHtml(title)}</h3>
-                  ${trendHtml}
+              <div class="flex-1 min-w-0">
+                <div data-toggle-id="${escapeHtml(c.id)}" class="card-header cursor-pointer select-none">
+                  <div class="flex items-center gap-1.5">
+                    <h3 class="font-bold text-[15px] sm:text-base leading-snug truncate">${escapeHtml(title)}</h3>
+                    ${trendHtml}
+                  </div>
+                  <div class="text-xs app-muted truncate mt-0.5">${escapeHtml(metaParts.join(" · "))}</div>
                 </div>
-                <div class="text-[11px] app-muted truncate mt-0.5">${escapeHtml(metaParts.join(" · "))}</div>
-                <div class="flex items-center gap-1.5 mt-1 text-[10px] app-muted">
-                  ${evLabel ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold">⚡ ${escapeHtml(evLabel)}</span>` : ""}
-                  <span class="${isStale(c) ? "text-amber-700 dark:text-amber-400 font-semibold" : ""}">${escapeHtml(formatFreshness(c.upd))}</span>
+                <div class="flex items-center flex-wrap gap-1.5 mt-1.5 text-xs app-muted">
+                  ${evLabel ? `<span class="px-2 py-0.5 rounded-md ${c.evVac === 0 ? "bg-rose-500/15 text-rose-700 dark:text-rose-300" : "bg-sky-500/15 text-sky-800 dark:text-sky-300"} font-bold">⚡ ${escapeHtml(evLabel)}</span>` : ""}
+                  <span class="${isStale(c) ? "text-slate-600 dark:text-slate-300 font-semibold" : ""}">${escapeHtml(formatFreshness(c.upd))}</span>
+                  <a href="${escapeHtml(gReviewHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg app-chip border font-semibold hover:underline shrink-0" aria-label="${zh ? "在 Google 地圖查看評價" : "Open Google Maps reviews in new tab"}">★ ${zh ? "睇評價 ↗" : "Reviews ↗"}</a>
                 </div>
               </div>
 
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-fav-id="${escapeHtml(c.id)}" aria-label="Favourite" class="btn-fav w-10 h-10 rounded-xl flex items-center justify-center transition ${isFav ? "text-amber-500 bg-amber-500/15" : "app-muted hover:text-amber-500"}">
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-fav-id="${escapeHtml(c.id)}" aria-label="Favourite" class="btn-fav w-11 h-11 rounded-xl flex items-center justify-center transition ${isFav ? "text-amber-600 dark:text-amber-400 bg-amber-500/15" : "app-muted hover:text-amber-600"}">
                   <svg class="w-5 h-5" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                 </button>
-                <a href="${mapHref}" target="_blank" rel="noopener noreferrer" aria-label="Navigate" class="nav-btn-pill w-10 h-10 rounded-xl flex items-center justify-center active:scale-95 transition">
-                  ${navSvg("w-4 h-4")}
+                <a href="${mapHref}" target="_blank" rel="noopener noreferrer" aria-label="Navigate" class="nav-btn-pill h-11 px-3 rounded-xl flex items-center gap-1 text-xs font-bold active:scale-95 transition">
+                  ${navSvg("w-3.5 h-3.5")}
+                  <span>${zh ? "導航" : "Go"}</span>
                 </a>
               </div>
             </div>
@@ -738,12 +801,12 @@
             ${planBHtml}
 
             ${isExp ? `
-              <div class="px-3 pb-3 pt-2 border-t app-surface-2 space-y-2 text-xs" style="border-color: var(--border);">
+              <div class="px-3 pb-3 pt-2.5 border-t app-surface-2 space-y-2 text-xs leading-relaxed" style="border-color: var(--border);">
                 ${c.addr ? `<div><span class="font-semibold">${zh ? "地址：" : "Address: "}</span><span class="app-muted">${escapeHtml(c.addr)}</span></div>` : ""}
                 ${c.rate ? `<div><span class="font-semibold">${zh ? "收費及備註：" : "Rates / Notes: "}</span><span class="app-muted">${escapeHtml(c.rate)}</span></div>` : ""}
                 <div class="flex items-center justify-between gap-2 pt-1">
-                  <span class="text-[11px] app-muted">${zh ? "來源" : "Source"}: ${escapeHtml(c.src === "private-live" ? (zh ? "官方實時" : "Official Live") : (c.src || "data.gov.hk"))}</span>
-                  <button type="button" data-share-id="${escapeHtml(c.id)}" class="btn-share h-9 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1.5 transition">
+                  <span class="text-xs app-muted">${zh ? "來源" : "Source"}: ${escapeHtml(c.src === "private-live" ? (zh ? "官方商場實時" : "Official Mall Live") : (zh ? "運輸署開放數據" : "data.gov.hk"))}</span>
+                  <button type="button" data-share-id="${escapeHtml(c.id)}" class="btn-share h-10 px-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-xs flex items-center gap-1.5 transition">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
                     <span>${zh ? "分享車位" : "Share"}</span>
                   </button>
@@ -780,21 +843,36 @@
       const card = document.getElementById("mapPreviewCard");
       const zh = state.lang === "zh";
       const b = getBadgeStyle(c);
+      const isFav = state.favourites.has(c.id);
       const mapHref = `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`;
+      const gReviewHref = buildGoogleReviewsUrl(c, zh);
+      const needsPlanB = c.vac === 0 || (c.vt !== "B" && c.vac > 0 && c.vac <= 5) || isStale(c);
+      const planB = needsPlanB ? findPlanB(c) : null;
       card.innerHTML = `
-        <div class="flex items-center gap-2.5">
-          <div class="tnums w-12 h-12 rounded-xl flex flex-col items-center justify-center shrink-0 ${b.bg}">
-            <span class="text-base font-black leading-none">${escapeHtml(b.num)}</span>
-            <span class="text-[9px] font-bold mt-0.5 leading-none">${escapeHtml(b.sub)}</span>
+        <div class="space-y-2">
+          <div class="flex items-center gap-2.5">
+            <div class="tnums w-14 h-14 rounded-xl flex flex-col items-center justify-center shrink-0 ${b.bg}">
+              <span class="text-base font-black leading-none">${escapeHtml(b.num)}</span>
+              <span class="text-[11px] font-bold mt-1 leading-none">${escapeHtml(b.sub)}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="font-bold text-sm truncate">${escapeHtml(zh ? c.zh : c.en)}</div>
+              ${c.addr ? `<div class="text-xs app-muted truncate mt-0.5">${escapeHtml(c.addr)}</div>` : ""}
+              <div class="text-xs app-muted truncate mt-0.5">${escapeHtml([c.hr, c.h ? (zh ? `限高${c.h}` : `H:${c.h}`) : "", formatFreshness(c.upd)].filter(Boolean).join(" · "))}</div>
+            </div>
           </div>
-          <div class="flex-1 min-w-0">
-            <div class="font-bold text-sm truncate">${escapeHtml(zh ? c.zh : c.en)}</div>
-            <div class="text-[11px] app-muted truncate mt-0.5">${escapeHtml([c.hr, c.h ? "↕" + c.h : "", formatFreshness(c.upd)].filter(Boolean).join(" · "))}</div>
+          ${planB ? `<div class="px-2.5 py-1.5 rounded-xl app-surface-2 border text-xs flex items-center justify-between gap-2" style="border-color: var(--border);"><span class="truncate"><b class="text-amber-800 dark:text-amber-300">${zh ? "後備：" : "Backup: "}</b>${escapeHtml(zh ? planB.zh : planB.en)} · ${planB.vac}${zh ? "位" : " open"}</span><a href="https://www.google.com/maps/dir/?api=1&destination=${planB.lat},${planB.lng}" target="_blank" rel="noopener noreferrer" class="shrink-0 h-8 px-2.5 rounded-lg bg-emerald-700 text-white font-bold flex items-center">${zh ? "轉場" : "Go"}</a></div>` : ""}
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-fav-id="${escapeHtml(c.id)}" aria-label="Favourite" class="btn-fav h-10 px-2.5 rounded-xl app-chip border text-xs font-semibold flex items-center gap-1 ${isFav ? "text-amber-700 dark:text-amber-300" : ""}">${isFav ? "★" : "☆"} ${zh ? (isFav ? "已藏" : "收藏") : (isFav ? "Saved" : "Save")}</button>
+              <button type="button" data-share-id="${escapeHtml(c.id)}" class="btn-share h-10 px-2.5 rounded-xl app-chip border text-xs font-semibold">${zh ? "分享" : "Share"}</button>
+              <a href="${escapeHtml(gReviewHref)}" target="_blank" rel="noopener noreferrer" class="h-10 px-2.5 rounded-xl app-chip border text-xs font-semibold inline-flex items-center" aria-label="${zh ? "在 Google 地圖查看評價" : "Open Google Maps reviews in new tab"}">★ ${zh ? "評價 ↗" : "Reviews ↗"}</a>
+            </div>
+            <a href="${mapHref}" target="_blank" rel="noopener noreferrer" class="nav-btn-pill h-10 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shrink-0">${navSvg("w-3.5 h-3.5")}<span>${zh ? "導航" : "Go"}</span></a>
           </div>
-          <a href="${mapHref}" target="_blank" rel="noopener noreferrer" class="nav-btn-pill h-10 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shrink-0">${navSvg("w-3.5 h-3.5")}<span>${zh ? "導航" : "Go"}</span></a>
         </div>`;
       card.classList.remove("hidden");
-      document.getElementById("btnMapGps").style.bottom = "6rem";
+      document.getElementById("btnMapGps").style.bottom = planB ? "11.5rem" : "8.75rem";
     }
 
     function renderMap(recenter = false) {
@@ -802,12 +880,12 @@
       setTimeout(() => mapInstance.invalidateSize(), 60);
       markerLayer.clearLayers();
       if (userMarker) { mapInstance.removeLayer(userMarker); userMarker = null; }
-      if (state.userLoc) {
+      if (state.userLoc && state.userLoc.isGps) {
         userMarker = L.circleMarker([state.userLoc.lat, state.userLoc.lng], {
           radius: 8, fillColor: "#f59e0b", color: "#ffffff", weight: 3, fillOpacity: 1
         }).addTo(mapInstance);
-        if (recenter) mapInstance.setView([state.userLoc.lat, state.userLoc.lng], 14);
       }
+      if (recenter && state.userLoc) mapInstance.setView([state.userLoc.lat, state.userLoc.lng], 13);
       const { filtered } = getFilteredCarparks();
       let count = 0;
       const bounds = [];
@@ -837,7 +915,7 @@
           document.getElementById("btnMapGps").style.bottom = "1rem";
         }
       }
-      document.getElementById("mapMarkerCount").textContent = `${count} ${state.lang === "zh" ? "個地標" : "pins"}`;
+      document.getElementById("mapMarkerCount").textContent = `${count} ${state.lang === "zh" ? "個車場" : "carparks"}`;
     }
 
     function updateModalKPIs() {
@@ -1011,6 +1089,8 @@
         if (m2 && Number(m2[1]) >= 5 && Number(m2[1]) <= 150) return `$${Number(m2[1])}/h`;
         const m3 = rateText.match(/\(\d{2}:\d{2}\s*-\s*\d{2}:\d{2}\)\s*\$\s*(\d{2,3})/);
         if (m3 && Number(m3[1]) >= 5 && Number(m3[1]) <= 150) return `$${Number(m3[1])}/h`;
+        const mHalf = rateText.match(/(?:每半小時|半小時)[^$\n]{0,16}\$\s*(\d{1,2})(?!\s*:)/);
+        if (mHalf && Number(mHalf[1]) >= 3 && Number(mHalf[1]) <= 75) return `$${Number(mHalf[1]) * 2}/h`;
       }
       return "";
     }
@@ -1138,20 +1218,22 @@
       const b = getBadgeStyle(c);
       const mapUrl = (c.lat && c.lng) ? `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(zh ? c.zh : c.en)}`;
       const planB = findPlanB(c);
+      const stale = isStale(c) || !state.isLive;
+      const updStr = formatFreshness(c.upd);
       return zh ? [
         `🐾🅿️ *${c.zh}* (${c.d})`,
-        `🔶 實時空位：*${b.num} ${b.sub}*`,
+        `🔶 ${stale ? "參考空位（未即時更新）" : "實時空位"}：*${b.num} ${b.sub}* (${updStr})`,
         c.hr ? `🔶 時租：${c.hr}` : null,
         c.h ? `🔶 限高：${c.h}` : null,
-        planB ? `🔶 Plan B 備選：*${planB.zh}* (${planB._distM}m · ${planB.vac}位)` : null,
+        planB ? `🔶 後備車場：*${planB.zh}* (${planB._distM}m · ${planB.vac}位${planB.h ? ` · 限高${planB.h}` : ""})` : null,
         `🔶 地址：${c.addr}`,
         mapUrl
       ].filter(Boolean).join("\n") : [
         `🐾🅿️ *${c.en}* (${DISTRICT_EN[c.d] || c.d})`,
-        `🔶 Live Vacancy: *${b.num} ${b.sub}*`,
+        `🔶 ${stale ? "Reference Vacancy (Stale)" : "Live Vacancy"}: *${b.num} ${b.sub}* (${updStr})`,
         c.hr ? `🔶 Hourly: ${c.hr}` : null,
         c.h ? `🔶 Height: ${c.h}` : null,
-        planB ? `🔶 Plan B: *${planB.en}* (${planB._distM}m · ${planB.vac} open)` : null,
+        planB ? `🔶 Backup: *${planB.en}* (${planB._distM}m · ${planB.vac} open${planB.h ? ` · ${planB.h}` : ""})` : null,
         `🔶 Address: ${c.addr}`,
         mapUrl
       ].filter(Boolean).join("\n");
@@ -1197,7 +1279,8 @@
 
     function resetAllFilters() {
       state.region = "ALL"; state.district = "ALL"; state.onlyMall = false; state.onlyEV = false;
-      state.onlyFav = false; state.onlyAvailable = true; state.search = ""; state.pageSize = 40;
+      state.onlyFav = false; state.onlyAvailable = true; state.search = ""; state.sortBy = "vacancy"; state.pageSize = 40;
+      safeSet("hkpark_region", "ALL"); safeSet("hkpark_district", "ALL");
       const searchInput = document.getElementById("searchInput");
       searchInput.value = ""; document.getElementById("btnClearSearch").classList.add("hidden");
       populateDistricts(); renderAll(true);
@@ -1224,10 +1307,12 @@
       const btn = e.target.closest(".inline-region-btn");
       if (!btn) return;
       state.region = btn.dataset.region; state.district = "ALL"; state.pageSize = 40;
+      safeSet("hkpark_region", state.region); safeSet("hkpark_district", "ALL");
       populateDistricts(); renderAll(true);
     });
     document.getElementById("inlineDistrictSelect").addEventListener("change", e => {
       state.district = e.target.value; state.pageSize = 40;
+      safeSet("hkpark_district", state.district);
       document.getElementById("districtSelect").value = state.district;
       renderAll(true);
     });
@@ -1270,7 +1355,9 @@
 
     const sheet = document.getElementById("filterSheet");
     const closeSheet = () => sheet.classList.add("hidden");
-    document.getElementById("tabFilters").addEventListener("click", () => { updateModalKPIs(); sheet.classList.remove("hidden"); });
+    const openSheet = () => { updateModalKPIs(); sheet.classList.remove("hidden"); };
+    document.getElementById("tabFilters").addEventListener("click", openSheet);
+    document.getElementById("btnHeaderSettings").addEventListener("click", openSheet);
     document.getElementById("btnCloseSheet").addEventListener("click", closeSheet);
     sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
 
@@ -1278,10 +1365,12 @@
       const btn = e.target.closest(".region-btn");
       if (!btn) return;
       state.region = btn.dataset.region; state.district = "ALL"; state.pageSize = 40;
+      safeSet("hkpark_region", state.region); safeSet("hkpark_district", "ALL");
       populateDistricts(); renderAll(true);
     });
     document.getElementById("districtSelect").addEventListener("change", e => {
       state.district = e.target.value; state.pageSize = 40;
+      safeSet("hkpark_district", state.district);
       document.getElementById("inlineDistrictSelect").value = state.district;
       renderAll(true);
     });
@@ -1303,6 +1392,17 @@
         safeSet("hkpark_favs", Array.from(state.favourites));
         renderAll(false); return;
       }
+      if (e.target.closest("a")) return;
+      const jump = e.target.closest(".saved-jump");
+      if (jump) {
+        const id = jump.dataset.jumpId;
+        state.expandedIds.add(id);
+        let el = document.getElementById(`card-${id}`);
+        if (!el) { state.onlyFav = true; state.viewMode = "list"; renderAll(false); el = document.getElementById(`card-${id}`); }
+        else { renderAll(false); el = document.getElementById(`card-${id}`); }
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
       const header = e.target.closest(".card-header");
       if (header) {
         const id = header.dataset.toggleId;
@@ -1312,6 +1412,7 @@
     }
     document.getElementById("listView").addEventListener("click", handleCardClick);
     document.getElementById("savedStrip").addEventListener("click", handleCardClick);
+    document.getElementById("mapPreviewCard").addEventListener("click", handleCardClick);
 
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && navigator.onLine && Date.now() - state.lastLiveFetchMs > 60000) fetchVacancyOnly(true);
