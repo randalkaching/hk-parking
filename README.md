@@ -1,10 +1,8 @@
-# 香港實時泊車神器 (HK Live Parking v3 — GitHub Pages PWA)
+# Nic Nic & Jaa Jaa 搵位神器 (HK Family Parking v4 — GitHub Pages PWA)
 
-Zero-backend Hong Kong real-time parking vacancy PWA powered by `data.gov.hk` (568 deduped carparks across all 18 districts + flagship mall shortcuts).
-
-## Features
-- Night-Driving Dark Mode (`Auto / Light / Dark` + Dark Map Tiles)
-- Offline underground-carpark shell (`sw.js`) + persisted last live vacancy
-- Bottom thumb-zone navigation + iPhone safe-area insets + real PNG icons
-- Auto Plan B Backup (<400m) on full/low/stale carparks + live EV bay counts + session vacancy trends
-- URL deep-links for iOS Shortcuts / Siri (e.g. `?hub=cwb&mall=1` or `?hub=ytm&view=map`)
+## What's New in v4
+- **Nic Nic & Jaa Jaa Driving Icon & Family Theme**: Custom twilight-indigo & warm amber-gold theme with real PNG PWA icons.
+- **Working Inline Filter Bar Underneath Search**: Replaced non-filtering hub buttons with live Region (`全港/港島/九龍/新界`) + 18-District dropdown + `只睇有位 / 商場 / EV / 私營商場 (13)` + 1-tap Reset.
+- **Expanded Private Mall Integration (13 Malls + Free GitHub Actions Live Poller)**:
+  - Live-polled **Swire Taikoo Place & Cityplaza** carparks via `private_malls_live.json` (served same-origin from GitHub Pages with zero CORS issues).
+  - Optional 15-minute automated refresh via `.github/workflows/poll-private-malls.yml` + `scripts/poll_private_malls.py` (enable under GitHub Repo → **Actions**).

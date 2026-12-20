@@ -1,4 +1,4 @@
-const CACHE_NAME = "hk-parking-v3";
+const CACHE_NAME = "hk-parking-v4.1";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -25,15 +25,29 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
-  if (url.hostname === "api.data.gov.hk") {
+  if (url.hostname === "api.data.gov.hk" || url.pathname.endsWith("private_malls_live.json")) {
     event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
     return;
   }
-  if (event.request.mode === "navigate" || url.origin === self.location.origin) {
+  if (event.request.mode === "navigate" || url.pathname.endsWith("/index.html") || url.pathname.endsWith("/")) {
     event.respondWith(
-      caches.match(event.request).then(cached => cached || fetch(event.request).then(resp => {
-        const copy = resp.clone();
-        caches.open(CACHE_NAME).then(c => c.put(event.request, copy));
+      fetch(event.request).then(resp => {
+        if (resp && resp.ok && resp.type === "basic") {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then(c => c.put("./index.html", copy));
+        }
+        return resp;
+      }).catch(() => caches.match("./index.html", { ignoreSearch: true }))
+    );
+    return;
+  }
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      caches.match(event.request, { ignoreSearch: true }).then(cached => cached || fetch(event.request).then(resp => {
+        if (resp && resp.ok && resp.type === "basic") {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then(c => c.put(event.request, copy));
+        }
         return resp;
       }))
     );

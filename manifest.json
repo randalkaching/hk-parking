@@ -2,11 +2,11 @@
   "id": "./",
   "scope": "./",
   "start_url": "./index.html",
-  "name": "香港實時泊車神器 · HK Live Parking",
-  "short_name": "香港泊車",
+  "name": "Nic Nic & Jaa Jaa 搵位神器 · HK Family Parking",
+  "short_name": "Nic & Jaa 泊車",
   "display": "standalone",
-  "background_color": "#020617",
-  "theme_color": "#0f172a",
+  "background_color": "#0c1020",
+  "theme_color": "#141a30",
   "icons": [
     {
       "src": "./icon-192.png",
